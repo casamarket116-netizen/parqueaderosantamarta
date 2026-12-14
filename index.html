@@ -354,7 +354,7 @@
     </div>
 
     <div class="relative z-10 text-center text-[11px] themed-muted font-mono">
-      PARQUEADERO SANTA MARTA • NUBE FIREBASE ACTIVA
+      PARQUEADERO SANTA MARTA • SINCRONIZACIÓN FIREBASE
     </div>
   </div>
 
@@ -380,6 +380,9 @@
                 Parqueadero <span class="themed-accent-text">Santa Marta</span>
               </span>
               <span id="roleBadge" class="themed-accent-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider"></span>
+              <span id="cloudSyncStatus" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+                Nube: Conectado
+              </span>
             </div>
             <p class="text-xs themed-muted">
               Usuario: <strong id="currentUserLabel" class="opacity-100"></strong> • Mes: <strong id="activeMonthLabel" class="themed-accent-text"></strong>
@@ -1110,7 +1113,7 @@
     firebase.initializeApp(firebaseConfig);
     const dbRef = firebase.database().ref('parqueaderoSantaMarta/state');
 
-    const STORAGE_KEY = 'parqueadero_santa_marta_fb_v1';
+    const STORAGE_KEY = 'parqueadero_santa_marta_fb_v2';
     const USER_ICONS = ['🚗', '🚙', '🅿️', '🛡️', '🔑', '🚦', '⚡', '🕶️'];
 
     function getCurrentYearMonth() {
@@ -1129,6 +1132,7 @@
     }
 
     const defaultState = {
+      initialized: true,
       session: null,
       activeMonth: getCurrentYearMonth(),
       theme: 'parking',
@@ -1191,67 +1195,153 @@
       payments: {}
     };
 
-    function normalizeState(rawData) {
-      const base = structuredClone(defaultState);
-      if (!rawData || typeof rawData !== 'object') return base;
+    // Convierte arrays a objetos con clave para que Firebase Realtime Database NUNCA borre arrays vacíos
+    function arrayToMap(arr) {
+      if (!Array.isArray(arr)) return {};
+      const map = {};
+      arr.forEach((item, idx) => {
+        const k = item && item.id ? String(item.id) : `item_${idx}`;
+        map[k] = item;
+      });
+      return map;
+    }
+
+    function mapToArray(val, fallbackArr, isInitialized) {
+      if (Array.isArray(val)) return val;
+      if (val && typeof val === 'object') {
+        return Object.values(val).filter(Boolean);
+      }
+      if (isInitialized) return [];
+      return structuredClone(fallbackArr);
+    }
+
+    function serializeForFirebase(st) {
       return {
-        ...base,
-        ...rawData,
-        theme: rawData.theme || 'parking',
-        userIcons: rawData.userIcons && typeof rawData.userIcons === 'object' ? rawData.userIcons : {},
+        initialized: true,
+        activeMonth: st.activeMonth || getCurrentYearMonth(),
+        theme: st.theme || 'parking',
+        userIcons: st.userIcons && Object.keys(st.userIcons).length > 0 ? st.userIcons : { _empty: true },
         subscription: {
-          ...base.subscription,
-          ...(rawData.subscription || {}),
-          history: Array.isArray(rawData.subscription?.history) ? rawData.subscription.history : base.subscription.history
+          active: Boolean(st.subscription?.active),
+          fee: Number(st.subscription?.fee ?? 10000),
+          historyMap: arrayToMap(st.subscription?.history || [])
         },
-        admins: Array.isArray(rawData.admins) ? rawData.admins : base.admins,
-        collaborators: Array.isArray(rawData.collaborators) ? rawData.collaborators : base.collaborators,
-        clients: Array.isArray(rawData.clients) ? rawData.clients : base.clients,
-        payments: rawData.payments && typeof rawData.payments === 'object' ? rawData.payments : {}
+        adminsMap: arrayToMap(st.admins || []),
+        collaboratorsMap: arrayToMap(st.collaborators || []),
+        clientsMap: arrayToMap(st.clients || []),
+        payments: st.payments && Object.keys(st.payments).length > 0 ? st.payments : { _empty: true }
       };
     }
 
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return normalizeState(raw ? JSON.parse(raw) : null);
-      } catch (e) {
-        return structuredClone(defaultState);
+    function deserializeFromFirebase(rawData) {
+      const base = structuredClone(defaultState);
+      if (!rawData || typeof rawData !== 'object') return base;
+
+      const isInitialized = Boolean(rawData.initialized);
+
+      const cleanIcons = {};
+      if (rawData.userIcons && typeof rawData.userIcons === 'object') {
+        Object.entries(rawData.userIcons).forEach(([k, v]) => {
+          if (k !== '_empty') cleanIcons[k] = v;
+        });
       }
+
+      const cleanPayments = {};
+      if (rawData.payments && typeof rawData.payments === 'object') {
+        Object.entries(rawData.payments).forEach(([k, v]) => {
+          if (k !== '_empty' && v && typeof v === 'object') cleanPayments[k] = v;
+        });
+      }
+
+      const historySource = rawData.subscription?.historyMap ?? rawData.subscription?.history;
+      const adminsSource = rawData.adminsMap ?? rawData.admins;
+      const collabsSource = rawData.collaboratorsMap ?? rawData.collaborators;
+      const clientsSource = rawData.clientsMap ?? rawData.clients;
+
+      return {
+        initialized: true,
+        session: null,
+        activeMonth: rawData.activeMonth || getCurrentYearMonth(),
+        theme: rawData.theme || 'parking',
+        userIcons: cleanIcons,
+        subscription: {
+          active: rawData.subscription && typeof rawData.subscription.active === 'boolean'
+            ? rawData.subscription.active
+            : true,
+          fee: Number(rawData.subscription?.fee ?? 10000),
+          history: mapToArray(historySource, base.subscription.history, isInitialized)
+        },
+        admins: mapToArray(adminsSource, base.admins, isInitialized),
+        collaborators: mapToArray(collabsSource, base.collaborators, isInitialized),
+        clients: mapToArray(clientsSource, base.clients, isInitialized),
+        payments: cleanPayments
+      };
     }
 
-    let state = loadLocalState();
+    let state = structuredClone(defaultState);
     let pendingPaymentContext = null;
     let selectedPaymentMethod = 'Nequi';
     let currentInvoiceData = null;
+    let isSavingToCloud = false;
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('No se pudo guardar en localStorage:', e);
-      }
-      dbRef.set(state).catch(err => {
-        console.error('Error guardando en Firebase Realtime Database:', err);
-      });
+    function setSyncBadge(text, ok = true) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = ok
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40';
     }
 
-    function syncFromFirebase() {
+    function saveLocalSessionOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          session: state.session,
+          activeMonth: state.activeMonth,
+          theme: state.theme
+        }));
+      } catch (e) {}
+    }
+
+    async function saveState() {
+      state.initialized = true;
+      saveLocalSessionOnly();
+      isSavingToCloud = true;
+      setSyncBadge('Nube: Guardando...', true);
+      try {
+        await dbRef.set(serializeForFirebase(state));
+        setSyncBadge('Nube: Guardado', true);
+      } catch (err) {
+        console.error('Error guardando en Firebase:', err);
+        setSyncBadge('Nube: Error al guardar', false);
+      } finally {
+        setTimeout(() => { isSavingToCloud = false; }, 250);
+      }
+    }
+
+    function startRealtimeSync() {
       dbRef.on('value', snapshot => {
+        if (isSavingToCloud) return;
         const cloudVal = snapshot.val();
+        const savedSession = state.session;
+
         if (cloudVal) {
-          state = normalizeState(cloudVal);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (e) {}
+          state = deserializeFromFirebase(cloudVal);
+          state.session = savedSession;
           applyTheme(state.theme, false);
           if (state.session) {
-            initApp(false);
+            const shellHidden = document.getElementById('appShell').classList.contains('hidden');
+            initApp(shellHidden);
           } else {
             renderAll();
           }
+          setSyncBadge('Nube: Sincronizado', true);
         } else {
-          dbRef.set(state).catch(err => console.error('Error inicializando datos en Firebase:', err));
+          state.initialized = true;
+          dbRef.set(serializeForFirebase(state)).catch(err => {
+            console.error('Error creando estado inicial en Firebase:', err);
+            setSyncBadge('Nube: Sin conexión', false);
+          });
         }
       });
     }
@@ -1315,8 +1405,8 @@
 
       if (username === 'ya' && password === '1234') {
         state.session = { role: 'SUPER_ADMIN', username: 'ya', displayName: 'Super Administrador (ya)' };
-        saveState();
-        initApp();
+        saveLocalSessionOnly();
+        initApp(true);
         return;
       }
 
@@ -1330,14 +1420,14 @@
       );
 
       if (adminMatch) {
-        if (!adminMatch.active) {
+        if (adminMatch.active === false) {
           errorEl.textContent = 'Este usuario administrador se encuentra deshabilitado.';
           errorEl.classList.remove('hidden');
           return;
         }
         state.session = { role: 'ADMIN', username: adminMatch.username, displayName: adminMatch.name };
-        saveState();
-        initApp();
+        saveLocalSessionOnly();
+        initApp(true);
         return;
       }
 
@@ -1346,14 +1436,14 @@
       );
 
       if (collab) {
-        if (!collab.active) {
+        if (collab.active === false) {
           errorEl.textContent = 'Este usuario colaborador se encuentra deshabilitado.';
           errorEl.classList.remove('hidden');
           return;
         }
         state.session = { role: 'COLLABORATOR', username: collab.username, displayName: collab.name };
-        saveState();
-        initApp();
+        saveLocalSessionOnly();
+        initApp(true);
         return;
       }
 
@@ -1363,7 +1453,7 @@
 
     function logout() {
       state.session = null;
-      saveState();
+      saveLocalSessionOnly();
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
       document.getElementById('loginForm').reset();
@@ -1712,7 +1802,7 @@
       document.getElementById('clientPhotoInput').value = '';
     }
 
-    function saveClient(e) {
+    async function saveClient(e) {
       e.preventDefault();
       const editId = document.getElementById('clientEditId').value;
       const name = document.getElementById('clientName').value.trim();
@@ -1745,9 +1835,9 @@
         });
       }
 
-      saveState();
       resetClientForm();
       renderAll();
+      await saveState();
     }
 
     function editClient(id) {
@@ -1776,11 +1866,14 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function deleteClient(id) {
+    async function deleteClient(id) {
       if (!confirm('¿Seguro que deseas eliminar este cliente y su vehículo?')) return;
       state.clients = state.clients.filter(c => c.id !== id);
-      saveState();
+      Object.keys(state.payments).forEach(k => {
+        if (k.includes(`__${id}__`)) delete state.payments[k];
+      });
       renderAll();
+      await saveState();
     }
 
     function renderClientsDirectory() {
@@ -1878,7 +1971,7 @@
       });
     }
 
-    function confirmPaymentAndGenerateInvoice() {
+    async function confirmPaymentAndGenerateInvoice() {
       if (!pendingPaymentContext) return;
       const { client, quotaNum, amount, quotaLabel } = pendingPaymentContext;
       const key = getInstallmentKey(state.activeMonth, client.id, quotaNum);
@@ -1896,9 +1989,9 @@
       };
 
       state.payments[key] = record;
-      saveState();
       closePaymentMethodModal();
       renderAll();
+      await saveState();
       showInvoiceModal(client, record);
     }
 
@@ -1930,12 +2023,12 @@
       document.getElementById('invoiceModal').classList.add('hidden');
     }
 
-    function deletePayment(clientId, quotaNum) {
+    async function deletePayment(clientId, quotaNum) {
       if (!confirm('¿Deseas eliminar/anular este pago? La cuota volverá a estado pendiente.')) return;
       const key = getInstallmentKey(state.activeMonth, clientId, quotaNum);
       delete state.payments[key];
-      saveState();
       renderAll();
+      await saveState();
     }
 
     function normalizeWhatsAppPhone(phone) {
@@ -2003,7 +2096,7 @@
         state.session?.role === 'SUPER_ADMIN' ? '+ Guardar Usuario' : '+ Guardar Colaborador';
     }
 
-    function saveTeamMember(e) {
+    async function saveTeamMember(e) {
       e.preventDefault();
       const isSuperAdmin = state.session?.role === 'SUPER_ADMIN';
       const editId = document.getElementById('teamEditId').value;
@@ -2034,8 +2127,8 @@
         }
       } else {
         const exists =
-          state.admins.some(a => a.username.toLowerCase() === username.toLowerCase()) ||
-          state.collaborators.some(c => c.username.toLowerCase() === username.toLowerCase());
+          state.admins.some(a => a.username.toLowerCase() === username.toLowerCase() && a.id !== editId) ||
+          state.collaborators.some(c => c.username.toLowerCase() === username.toLowerCase() && c.id !== editId);
 
         if (exists) {
           alert('Ese nombre de usuario ya está registrado.');
@@ -2057,9 +2150,9 @@
         }
       }
 
-      saveState();
       resetTeamForm();
       renderTeamLists();
+      await saveState();
     }
 
     function startEditTeamMember(type, id) {
@@ -2081,7 +2174,7 @@
       document.getElementById('collabName').focus();
     }
 
-    function deleteAdmin(id) {
+    async function deleteAdmin(id) {
       if (state.session?.role !== 'SUPER_ADMIN') {
         alert('Solo el Super Administrador puede eliminar administradores.');
         return;
@@ -2090,15 +2183,15 @@
       if (!adminTarget) return;
       if (!confirm(`¿Seguro que deseas eliminar al administrador "${adminTarget.name}" (${adminTarget.username})?`)) return;
       state.admins = state.admins.filter(a => a.id !== id);
-      saveState();
       renderTeamLists();
+      await saveState();
     }
 
-    function deleteCollaborator(id) {
+    async function deleteCollaborator(id) {
       if (!confirm('¿Eliminar este colaborador?')) return;
       state.collaborators = state.collaborators.filter(c => c.id !== id);
-      saveState();
       renderTeamLists();
+      await saveState();
     }
 
     function renderTeamLists() {
@@ -2246,23 +2339,23 @@
       `).join('');
     }
 
-    function toggleSubscriptionService() {
+    async function toggleSubscriptionService() {
       if (state.session?.role !== 'SUPER_ADMIN') return;
       state.subscription.active = !state.subscription.active;
-      saveState();
       renderSubscriptionPanel();
+      await saveState();
     }
 
-    function updateSubscriptionFee() {
+    async function updateSubscriptionFee() {
       if (state.session?.role !== 'SUPER_ADMIN') return;
       const val = Number(document.getElementById('subscriptionFeeInput').value);
       if (isNaN(val) || val < 0) return;
       state.subscription.fee = val;
-      saveState();
       renderSubscriptionPanel();
+      await saveState();
     }
 
-    function recordManualSubscriptionPayment(e) {
+    async function recordManualSubscriptionPayment(e) {
       e.preventDefault();
       if (state.session?.role !== 'SUPER_ADMIN') return;
       const amount = Number(document.getElementById('subPaymentAmount').value);
@@ -2278,15 +2371,15 @@
       });
 
       document.getElementById('subPaymentNote').value = '';
-      saveState();
       renderSubscriptionPanel();
+      await saveState();
     }
 
-    function deleteSubscriptionHistoryItem(id) {
+    async function deleteSubscriptionHistoryItem(id) {
       if (state.session?.role !== 'SUPER_ADMIN') return;
       state.subscription.history = state.subscription.history.filter(h => h.id !== id);
-      saveState();
       renderSubscriptionPanel();
+      await saveState();
     }
 
     function renderAll() {
@@ -2297,11 +2390,18 @@
       renderSubscriptionPanel();
     }
 
+    try {
+      const savedPref = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (savedPref.theme) state.theme = savedPref.theme;
+      if (savedPref.activeMonth) state.activeMonth = savedPref.activeMonth;
+      if (savedPref.session) state.session = savedPref.session;
+    } catch (e) {}
+
     applyTheme(state.theme, false);
     if (state.session) {
       initApp(true);
     }
-    syncFromFirebase();
+    startRealtimeSync();
   </script>
 </body>
 </html>
