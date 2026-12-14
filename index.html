@@ -36,18 +36,91 @@
   </script>
 
   <style>
+    :root {
+      --bg-main: #060D1B;
+      --bg-surface: #0B1932;
+      --bg-card: rgba(11, 25, 50, 0.92);
+      --bg-input: #040914;
+      --border-main: #153263;
+      --accent-primary: #FACC15;
+      --accent-hover: #EAB308;
+      --accent-text: #090D16;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+
+    body[data-theme="black_white"] {
+      --bg-main: #000000;
+      --bg-surface: #0A0A0A;
+      --bg-card: rgba(12, 12, 12, 0.96);
+      --bg-input: #050505;
+      --border-main: #27272A;
+      --accent-primary: #FFFFFF;
+      --accent-hover: #E4E4E7;
+      --accent-text: #000000;
+      --text-main: #FFFFFF;
+      --text-muted: #A1A1AA;
+    }
+
+    body[data-theme="green"] {
+      --bg-main: #04130C;
+      --bg-surface: #072116;
+      --bg-card: rgba(7, 33, 22, 0.94);
+      --bg-input: #030E09;
+      --border-main: #14532D;
+      --accent-primary: #22C55E;
+      --accent-hover: #16A34A;
+      --accent-text: #031108;
+      --text-main: #ECFDF5;
+      --text-muted: #86EFAC;
+    }
+
     body {
-      background-color: #060D1B;
-      color: #F8FAFC;
+      background-color: var(--bg-main);
+      color: var(--text-main);
       font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .themed-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-main);
+    }
+
+    .themed-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-main);
+    }
+
+    .themed-input {
+      background-color: var(--bg-input);
+      border-color: var(--border-main);
+      color: var(--text-main);
+    }
+
+    .themed-accent-btn {
+      background-color: var(--accent-primary);
+      color: var(--accent-text);
+    }
+
+    .themed-accent-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .themed-accent-text {
+      color: var(--accent-primary);
+    }
+
+    .themed-muted {
+      color: var(--text-muted);
     }
 
     .login-bg-animated {
       background:
-        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.32), transparent 42%),
-        radial-gradient(circle at 85% 75%, rgba(250, 204, 21, 0.18), transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.14), transparent 60%),
-        linear-gradient(135deg, #040914 0%, #0A1730 50%, #050C1A 100%);
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.28), transparent 42%),
+        radial-gradient(circle at 85% 75%, rgba(250, 204, 21, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.12), transparent 60%),
+        linear-gradient(135deg, var(--bg-input) 0%, var(--bg-surface) 50%, var(--bg-main) 100%);
       position: relative;
       overflow: hidden;
     }
@@ -57,12 +130,12 @@
       inset: -120%;
       background-image: repeating-linear-gradient(
         -45deg,
-        rgba(250, 204, 21, 0.08) 0px,
-        rgba(250, 204, 21, 0.08) 14px,
+        rgba(250, 204, 21, 0.07) 0px,
+        rgba(250, 204, 21, 0.07) 14px,
         transparent 14px,
         transparent 56px,
-        rgba(59, 130, 246, 0.07) 56px,
-        rgba(59, 130, 246, 0.07) 64px,
+        rgba(59, 130, 246, 0.06) 56px,
+        rgba(59, 130, 246, 0.06) 64px,
         transparent 64px,
         transparent 112px
       );
@@ -80,7 +153,7 @@
       width: 340px;
       height: 340px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.22), transparent 70%);
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.2), transparent 70%);
       top: 8%;
       left: 10%;
       animation: floatOrb1 9s ease-in-out infinite;
@@ -92,7 +165,7 @@
       width: 420px;
       height: 420px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.26), transparent 70%);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.22), transparent 70%);
       bottom: 5%;
       right: 8%;
       animation: floatOrb2 11s ease-in-out infinite;
@@ -133,8 +206,8 @@
     .hazard-border {
       background: repeating-linear-gradient(
         -45deg,
-        #FACC15,
-        #FACC15 10px,
+        var(--accent-primary),
+        var(--accent-primary) 10px,
         #090D16 10px,
         #090D16 20px
       );
@@ -165,7 +238,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-parking-yellow selection:text-black">
+<body data-theme="parking" class="min-h-screen antialiased selection:bg-yellow-300 selection:text-black">
 
   <!-- PANTALLA DE LOGIN DINÁMICA -->
   <div id="loginScreen" class="login-bg-animated min-h-screen flex flex-col justify-between p-4 sm:p-6">
@@ -174,44 +247,42 @@
     <div class="orb-float-2"></div>
 
     <!-- Ticker Superior Dinámico -->
-    <div class="relative z-10 max-w-6xl w-full mx-auto bg-slate-950/85 border border-parking-yellow/35 rounded-xl py-2.5 px-4 shadow-lg backdrop-blur-md">
+    <div class="relative z-10 max-w-6xl w-full mx-auto themed-card border rounded-xl py-2.5 px-4 shadow-lg backdrop-blur-md">
       <div class="ticker-wrap text-xs font-mono">
-        <div class="ticker-track text-slate-200">
-          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-parking-yellow animate-ping"></span><strong class="text-parking-yellow">PARQUEADERO SANTA MARTA</strong> • CONTROL DE MENSUALIDADES</span>
-          <span class="text-slate-500">|</span>
+        <div class="ticker-track">
+          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span><strong class="themed-accent-text">PARQUEADERO SANTA MARTA</strong> • CONTROL DE MENSUALIDADES</span>
+          <span class="themed-muted">|</span>
           <span class="text-emerald-400">● COBRO POR WHATSAPP + RECIBO INMEDIATO</span>
-          <span class="text-slate-500">|</span>
+          <span class="themed-muted">|</span>
+          <span class="text-rose-400 font-bold">▲ ALERTA EN ROJO SI LLEGÓ O PASÓ EL DÍA DE PAGO</span>
+          <span class="themed-muted">|</span>
           <span class="text-sky-400">◆ MODALIDAD 1 Y 2 CUOTAS MENSUALES</span>
-          <span class="text-slate-500">|</span>
-          <span class="text-amber-300">▲ MEDIOS DE PAGO: NEQUI • TRANSFERENCIA • EFECTIVO</span>
-          <span class="text-slate-500">|</span>
-          <span class="text-slate-200"><strong class="text-parking-yellow">PARQUEADERO SANTA MARTA</strong> • 80+ CUPOS ACTIVOS</span>
-          <span class="text-slate-500">|</span>
-          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-parking-yellow animate-ping"></span><strong class="text-parking-yellow">PARQUEADERO SANTA MARTA</strong> • CONTROL DE MENSUALIDADES</span>
-          <span class="text-slate-500">|</span>
+          <span class="themed-muted">|</span>
+          <span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span><strong class="themed-accent-text">PARQUEADERO SANTA MARTA</strong> • CONTROL DE MENSUALIDADES</span>
+          <span class="themed-muted">|</span>
           <span class="text-emerald-400">● COBRO POR WHATSAPP + RECIBO INMEDIATO</span>
-          <span class="text-slate-500">|</span>
+          <span class="themed-muted">|</span>
+          <span class="text-rose-400 font-bold">▲ ALERTA EN ROJO SI LLEGÓ O PASÓ EL DÍA DE PAGO</span>
+          <span class="themed-muted">|</span>
           <span class="text-sky-400">◆ MODALIDAD 1 Y 2 CUOTAS MENSUALES</span>
-          <span class="text-slate-500">|</span>
-          <span class="text-amber-300">▲ MEDIOS DE PAGO: NEQUI • TRANSFERENCIA • EFECTIVO</span>
         </div>
       </div>
     </div>
 
     <!-- Tarjeta Central de Ingreso -->
     <div class="relative z-10 w-full max-w-md mx-auto my-6">
-      <div class="bg-slate-950/90 border border-parking-blue/80 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl">
+      <div class="themed-card border rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl">
         <div class="h-3 hazard-border w-full"></div>
 
         <div class="p-7 sm:p-8">
           <div class="flex flex-col items-center text-center mb-6">
-            <div class="w-16 h-16 rounded-2xl bg-parking-blue border-2 border-parking-yellow flex items-center justify-center shadow-lg mb-3">
-              <span class="font-display text-3xl font-bold text-parking-yellow">P</span>
+            <div class="w-16 h-16 rounded-2xl themed-surface border-2 flex items-center justify-center shadow-lg mb-3" style="border-color: var(--accent-primary);">
+              <span class="font-display text-3xl font-bold themed-accent-text">P</span>
             </div>
-            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white uppercase">
-              Parqueadero <span class="text-parking-yellow">Santa Marta</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide uppercase">
+              Parqueadero <span class="themed-accent-text">Santa Marta</span>
             </h1>
-            <p class="text-xs text-slate-400 mt-1">
+            <p class="text-xs themed-muted mt-1">
               Acceso privado al sistema de control de pagos
             </p>
           </div>
@@ -232,7 +303,7 @@
 
           <form id="loginForm" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1.5">
                 Usuario
               </label>
               <input
@@ -241,12 +312,12 @@
                 required
                 autocomplete="off"
                 placeholder="Ingresa tu usuario"
-                class="w-full px-4 py-2.5 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-parking-yellow focus:ring-2 focus:ring-parking-yellow/25 outline-none text-sm text-white transition"
+                class="themed-input w-full px-4 py-2.5 rounded-xl border focus:outline-none text-sm transition"
               />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1.5">
                 Contraseña
               </label>
               <div class="relative">
@@ -256,12 +327,12 @@
                   required
                   autocomplete="current-password"
                   placeholder="••••••••"
-                  class="w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-900/95 border border-slate-700 focus:border-parking-yellow focus:ring-2 focus:ring-parking-yellow/25 outline-none text-sm text-white transition"
+                  class="themed-input w-full px-4 py-2.5 pr-11 rounded-xl border focus:outline-none text-sm transition"
                 />
                 <button
                   type="button"
                   onclick="togglePasswordVisibility('loginPassword', this)"
-                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-parking-yellow text-xs font-semibold"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 themed-muted hover:opacity-100 text-xs font-semibold cursor-pointer"
                   title="Mostrar u ocultar contraseña"
                 >
                   Ver
@@ -271,7 +342,7 @@
 
             <button
               type="submit"
-              class="w-full py-3 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-sm uppercase tracking-wider shadow-lg shadow-yellow-500/20 transition cursor-pointer"
+              class="themed-accent-btn w-full py-3 rounded-xl font-bold text-sm uppercase tracking-wider shadow-lg transition cursor-pointer"
             >
               Ingresar al Sistema
             </button>
@@ -280,7 +351,7 @@
       </div>
     </div>
 
-    <div class="relative z-10 text-center text-[11px] text-slate-500 font-mono">
+    <div class="relative z-10 text-center text-[11px] themed-muted font-mono">
       PARQUEADERO SANTA MARTA • OPERACIÓN PRIVADA
     </div>
   </div>
@@ -289,21 +360,28 @@
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <div class="h-2 hazard-border w-full no-print"></div>
 
-    <header class="bg-parking-navy/95 border-b border-parking-blue/70 sticky top-0 z-30 backdrop-blur-md no-print">
+    <header class="themed-surface border-b sticky top-0 z-30 backdrop-blur-md no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-parking-blue border-2 border-parking-yellow flex items-center justify-center shadow">
-            <span class="font-display text-xl font-bold text-parking-yellow">P</span>
-          </div>
+          <button
+            type="button"
+            onclick="cycleUserIcon()"
+            title="Cambiar tu ícono de perfil"
+            class="w-12 h-12 rounded-2xl themed-input border-2 flex items-center justify-center shadow text-2xl cursor-pointer hover:scale-105 transition"
+            style="border-color: var(--accent-primary);"
+          >
+            <span id="userAvatarIcon">🚗</span>
+          </button>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-display text-lg sm:text-xl font-bold tracking-wide text-white uppercase">
-                Parqueadero <span class="text-parking-yellow">Santa Marta</span>
+              <span class="font-display text-lg sm:text-xl font-bold tracking-wide uppercase">
+                Parqueadero <span class="themed-accent-text">Santa Marta</span>
               </span>
-              <span id="roleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-parking-yellow text-slate-950"></span>
+              <span id="roleBadge" class="themed-accent-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider"></span>
             </div>
-            <p class="text-xs text-slate-400">
-              Usuario conectado: <strong id="currentUserLabel" class="text-slate-200"></strong> • Mes activo: <strong id="activeMonthLabel" class="text-parking-yellow"></strong>
+            <p class="text-xs themed-muted">
+              Usuario: <strong id="currentUserLabel" class="opacity-100"></strong> • Mes: <strong id="activeMonthLabel" class="themed-accent-text"></strong>
+              <button type="button" onclick="cycleUserIcon()" class="ml-2 underline text-[11px] cursor-pointer">Cambiar ícono</button>
             </p>
           </div>
         </div>
@@ -317,16 +395,27 @@
             </div>
           </div>
 
+          <select
+            id="themeSelector"
+            onchange="changeTheme(this.value)"
+            title="Cambiar colores de la interfaz"
+            class="themed-input px-3 py-1.5 rounded-xl border text-xs font-semibold outline-none cursor-pointer"
+          >
+            <option value="parking">Color: Parqueadero (Azul/Amarillo)</option>
+            <option value="black_white">Color: Negro Total y Blanco</option>
+            <option value="green">Color: Verde</option>
+          </select>
+
           <input
             id="monthSelector"
             type="month"
             onchange="changeActiveMonth(this.value)"
-            class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:border-parking-yellow outline-none"
+            class="themed-input px-3 py-1.5 rounded-xl border text-xs font-mono outline-none"
           />
 
           <button
             onclick="logout()"
-            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-500/60 text-xs font-semibold text-slate-200 hover:text-rose-200 transition cursor-pointer"
+            class="themed-input px-3.5 py-2 rounded-xl hover:bg-rose-950/70 border hover:border-rose-500/60 text-xs font-semibold hover:text-rose-200 transition cursor-pointer"
           >
             Cerrar sesión
           </button>
@@ -334,32 +423,33 @@
       </div>
 
       <!-- Navegación por Rol -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-slate-800/80 flex items-center gap-1 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 border-t border-white/10 flex items-center gap-1 overflow-x-auto">
         <button
           id="nav-payments"
           onclick="switchTab('payments')"
-          class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-parking-yellow text-parking-yellow whitespace-nowrap cursor-pointer"
+          class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 themed-accent-text whitespace-nowrap cursor-pointer"
+          style="border-color: var(--accent-primary);"
         >
           Control de Pagos
         </button>
         <button
           id="nav-clients"
           onclick="switchTab('clients')"
-          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer"
+          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent themed-muted hover:opacity-100 whitespace-nowrap cursor-pointer"
         >
           Clientes y Vehículos
         </button>
         <button
           id="nav-collaborators"
           onclick="switchTab('collaborators')"
-          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap cursor-pointer"
+          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent themed-muted hover:opacity-100 whitespace-nowrap cursor-pointer"
         >
-          Equipo y Colaboradores
+          Colaboradores
         </button>
         <button
           id="nav-subscription"
           onclick="switchTab('subscription')"
-          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-amber-300 hover:text-parking-yellow whitespace-nowrap cursor-pointer"
+          class="nav-tab hidden px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent themed-accent-text whitespace-nowrap cursor-pointer"
         >
           Suscripción y Servicio
         </button>
@@ -368,56 +458,63 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
       <!-- KPIs -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-parking-navy/80 border border-slate-800 rounded-2xl p-4">
-          <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Vehículos Registrados</p>
-          <p id="kpiTotalClients" class="font-display text-3xl font-bold text-white mt-1">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Capacidad objetivo: ~80 vehículos</p>
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="themed-card border rounded-2xl p-4">
+          <p class="text-xs themed-muted uppercase tracking-wider font-semibold">Vehículos</p>
+          <p id="kpiTotalClients" class="font-display text-3xl font-bold mt-1">0</p>
+          <p class="text-[11px] themed-muted mt-1">Capacidad ~80 cupos</p>
         </div>
 
-        <div class="bg-parking-navy/80 border border-emerald-500/30 rounded-2xl p-4">
-          <p class="text-xs text-emerald-300 uppercase tracking-wider font-semibold">Recaudado en el Mes</p>
+        <div class="themed-card border border-emerald-500/35 rounded-2xl p-4">
+          <p class="text-xs text-emerald-400 uppercase tracking-wider font-semibold">Recaudado</p>
           <p id="kpiCollected" class="font-display text-3xl font-bold text-emerald-400 mt-1">$0</p>
-          <p id="kpiPaidCount" class="text-[11px] text-slate-400 mt-1">0 cuotas pagadas</p>
+          <p id="kpiPaidCount" class="text-[11px] themed-muted mt-1">0 cuotas pagadas</p>
         </div>
 
-        <div class="bg-parking-navy/80 border border-parking-yellow/35 rounded-2xl p-4">
-          <p class="text-xs text-parking-yellow uppercase tracking-wider font-semibold">Pendiente por Cobrar</p>
-          <p id="kpiPending" class="font-display text-3xl font-bold text-parking-yellow mt-1">$0</p>
-          <p id="kpiPendingCount" class="text-[11px] text-slate-400 mt-1">0 cuotas pendientes</p>
+        <div class="themed-card border rounded-2xl p-4" style="border-color: var(--accent-primary);">
+          <p class="text-xs themed-accent-text uppercase tracking-wider font-semibold">Pendiente</p>
+          <p id="kpiPending" class="font-display text-3xl font-bold themed-accent-text mt-1">$0</p>
+          <p id="kpiPendingCount" class="text-[11px] themed-muted mt-1">0 cuotas pendientes</p>
         </div>
 
-        <div class="bg-parking-navy/80 border border-parking-blue rounded-2xl p-4">
-          <p class="text-xs text-sky-300 uppercase tracking-wider font-semibold">Esquema de Cuotas</p>
-          <p id="kpiInstallmentsSplit" class="font-display text-2xl font-bold text-white mt-1">0 / 0</p>
-          <p class="text-[11px] text-slate-400 mt-1">1 cuota vs. 2 cuotas al mes</p>
+        <div class="themed-card border border-rose-500/60 bg-rose-950/25 rounded-2xl p-4">
+          <p class="text-xs text-rose-400 uppercase tracking-wider font-bold">Alerta Día de Pago</p>
+          <p id="kpiOverdueCount" class="font-display text-3xl font-bold text-rose-400 mt-1">0</p>
+          <p class="text-[11px] text-rose-300/80 mt-1">Día cumplido sin pagar</p>
+        </div>
+
+        <div class="themed-card border rounded-2xl p-4">
+          <p class="text-xs text-sky-400 uppercase tracking-wider font-semibold">1 vs 2 Cuotas</p>
+          <p id="kpiInstallmentsSplit" class="font-display text-2xl font-bold mt-1">0 / 0</p>
+          <p class="text-[11px] themed-muted mt-1">Modalidad mensual</p>
         </div>
       </section>
 
       <!-- TAB 1: CONTROL DE PAGOS -->
       <section id="tab-payments" class="space-y-5">
-        <div class="bg-parking-navy/80 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="themed-card border rounded-2xl p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div class="flex-1 flex flex-col sm:flex-row gap-3">
             <input
               id="paymentSearch"
               type="text"
               oninput="renderPayments()"
               placeholder="Buscar por placa, nombre del cliente o WhatsApp..."
-              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+              class="themed-input flex-1 px-4 py-2.5 rounded-xl border outline-none text-sm"
             />
             <select
               id="paymentFilterStatus"
               onchange="renderPayments()"
-              class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+              class="themed-input px-3.5 py-2.5 rounded-xl border outline-none text-sm"
             >
               <option value="ALL">Todas las cuotas</option>
+              <option value="OVERDUE">Alerta: Día cumplido sin pagar</option>
               <option value="PENDING">Pendientes de pago</option>
               <option value="PAID">Pagadas</option>
             </select>
             <select
               id="paymentFilterMode"
               onchange="renderPayments()"
-              class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+              class="themed-input px-3.5 py-2.5 rounded-xl border outline-none text-sm"
             >
               <option value="ALL">1 y 2 cuotas</option>
               <option value="1">Solo 1 cuota</option>
@@ -428,7 +525,7 @@
           <button
             id="btnQuickNewClient"
             onclick="switchTab('clients'); openClientForm();"
-            class="hidden px-4 py-2.5 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            class="themed-accent-btn hidden px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             + Nuevo Cliente
           </button>
@@ -439,20 +536,20 @@
 
       <!-- TAB 2: CLIENTES Y VEHÍCULOS -->
       <section id="tab-clients" class="hidden space-y-6">
-        <div id="clientFormCard" class="bg-parking-navy/90 border border-parking-blue rounded-2xl p-6 shadow-xl">
+        <div id="clientFormCard" class="themed-card border rounded-2xl p-6 shadow-xl">
           <div class="flex items-center justify-between gap-4 mb-5">
             <div>
-              <h2 id="clientFormTitle" class="font-display text-xl font-bold text-white uppercase">
+              <h2 id="clientFormTitle" class="font-display text-xl font-bold uppercase">
                 Registrar Nuevo Cliente y Vehículo
               </h2>
-              <p class="text-xs text-slate-400">
+              <p class="text-xs themed-muted">
                 Configura su placa, foto, WhatsApp, modalidad de 1 o 2 cuotas y días exactos de pago.
               </p>
             </div>
             <button
               type="button"
               onclick="resetClientForm()"
-              class="text-xs text-slate-400 hover:text-white underline cursor-pointer"
+              class="text-xs themed-muted hover:opacity-100 underline cursor-pointer"
             >
               Limpiar formulario
             </button>
@@ -461,23 +558,23 @@
           <form id="clientForm" onsubmit="saveClient(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <input type="hidden" id="clientEditId" />
 
-            <div class="lg:col-span-4 flex flex-col items-center justify-center bg-slate-950/80 border border-dashed border-slate-700 rounded-2xl p-4">
-              <div class="w-full h-44 rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center mb-3">
+            <div class="lg:col-span-4 flex flex-col items-center justify-center themed-input border border-dashed rounded-2xl p-4">
+              <div class="w-full h-44 rounded-xl themed-surface border overflow-hidden flex items-center justify-center mb-3">
                 <img id="clientPhotoPreview" src="" alt="Foto vehículo" class="hidden w-full h-full object-cover" />
                 <div id="clientPhotoPlaceholder" class="text-center px-4">
-                  <p class="text-xs font-semibold text-slate-300">Foto del vehículo o cliente</p>
-                  <p class="text-[11px] text-slate-500 mt-1">Sube una imagen o usa la cámara del dispositivo</p>
+                  <p class="text-xs font-semibold">Foto del vehículo o cliente</p>
+                  <p class="text-[11px] themed-muted mt-1">Sube una imagen o usa la cámara</p>
                 </div>
               </div>
 
-              <label class="w-full py-2 px-3 rounded-xl bg-parking-blue hover:bg-blue-700 text-white text-xs font-semibold text-center cursor-pointer transition">
+              <label class="themed-accent-btn w-full py-2 px-3 rounded-xl text-xs font-bold text-center cursor-pointer transition">
                 Seleccionar / Tomar Foto
                 <input id="clientPhotoInput" type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden" />
               </label>
               <button
                 type="button"
                 onclick="clearClientPhoto()"
-                class="mt-2 text-[11px] text-slate-400 hover:text-rose-300 cursor-pointer"
+                class="mt-2 text-[11px] themed-muted hover:text-rose-400 cursor-pointer"
               >
                 Quitar foto
               </button>
@@ -485,7 +582,7 @@
 
             <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Nombre del Cliente *
                 </label>
                 <input
@@ -493,12 +590,12 @@
                   type="text"
                   required
                   placeholder="Ej: Carlos Mendoza"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   WhatsApp del Cliente *
                 </label>
                 <input
@@ -506,12 +603,12 @@
                   type="tel"
                   required
                   placeholder="Ej: 3001234567 o 573001234567"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Placa del Vehículo *
                 </label>
                 <input
@@ -521,12 +618,12 @@
                   maxlength="10"
                   placeholder="Ej: ABC123"
                   oninput="this.value = this.value.toUpperCase()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-parking-yellow/60 focus:border-parking-yellow outline-none text-sm font-mono font-bold uppercase text-parking-yellow"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono font-bold uppercase themed-accent-text"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Valor Mensualidad Total (COP) *
                 </label>
                 <input
@@ -536,18 +633,18 @@
                   step="500"
                   required
                   placeholder="Ej: 120000"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Modalidad de Pago *
                 </label>
                 <select
                   id="clientInstallments"
                   onchange="toggleInstallmentDayInputs()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm"
                 >
                   <option value="1">1 Cuota al mes (pago único)</option>
                   <option value="2">2 Cuotas al mes (mitad y mitad)</option>
@@ -556,7 +653,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label id="payDay1Label" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                  <label id="payDay1Label" class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                     Día de Pago (1–31) *
                   </label>
                   <input
@@ -566,12 +663,12 @@
                     max="31"
                     required
                     value="3"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                    class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                   />
                 </div>
 
                 <div id="payDay2Wrapper" class="hidden">
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-parking-yellow mb-1">
+                  <label class="block text-xs font-semibold uppercase tracking-wider themed-accent-text mb-1">
                     2° Día de Pago (1–31) *
                   </label>
                   <input
@@ -580,7 +677,7 @@
                     min="1"
                     max="31"
                     value="18"
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-parking-yellow/60 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                    class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                   />
                 </div>
               </div>
@@ -588,7 +685,7 @@
               <div class="sm:col-span-2 pt-2 flex justify-end gap-3">
                 <button
                   type="submit"
-                  class="px-6 py-2.5 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-xs uppercase tracking-wider shadow cursor-pointer"
+                  class="themed-accent-btn px-6 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow cursor-pointer"
                 >
                   Guardar Cliente
                 </button>
@@ -597,9 +694,9 @@
           </form>
         </div>
 
-        <div class="bg-parking-navy/80 border border-slate-800 rounded-2xl p-5">
+        <div class="themed-card border rounded-2xl p-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <h3 class="font-display text-lg font-bold text-white uppercase">
+            <h3 class="font-display text-lg font-bold uppercase">
               Directorio de Clientes y Vehículos (<span id="directoryCount">0</span>)
             </h3>
             <input
@@ -607,67 +704,69 @@
               type="text"
               oninput="renderClientsDirectory()"
               placeholder="Filtrar por placa o cliente..."
-              class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-xs text-white w-full sm:w-64"
+              class="themed-input px-3.5 py-2 rounded-xl border outline-none text-xs w-full sm:w-64"
             />
           </div>
           <div id="clientsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
       </section>
 
-      <!-- TAB 3: EQUIPO (ADMINISTRADORES Y COLABORADORES) -->
+      <!-- TAB 3: COLABORADORES / EQUIPO -->
       <section id="tab-collaborators" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Formulario para añadir Administrador o Colaborador -->
-          <div class="lg:col-span-5 bg-parking-navy/90 border border-parking-blue rounded-2xl p-6">
-            <h2 class="font-display text-xl font-bold text-white uppercase mb-1">
-              Añadir Usuario al Equipo
+          <div class="lg:col-span-5 themed-card border rounded-2xl p-6">
+            <h2 id="teamFormTitle" class="font-display text-xl font-bold uppercase mb-1">
+              Añadir Colaborador
             </h2>
-            <p class="text-xs text-slate-400 mb-5">
-              Crea nuevos <strong>Administradores</strong> o <strong>Colaboradores</strong>. Los colaboradores solo ven Control de Pagos.
+            <p id="teamFormSubtitle" class="text-xs themed-muted mb-5">
+              Los colaboradores solo pueden ver y operar la sección de Control de Pagos y facturas.
             </p>
 
-            <form id="collabForm" onsubmit="addTeamMember(event)" class="space-y-4">
-              <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                  Rol del Nuevo Usuario *
+            <form id="collabForm" onsubmit="saveTeamMember(event)" class="space-y-4">
+              <input type="hidden" id="teamEditId" />
+              <input type="hidden" id="teamEditType" />
+
+              <div id="superAdminRoleSelectorWrap" class="hidden">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-accent-text mb-1">
+                  Tipo de Usuario (Super Admin)
                 </label>
                 <select
                   id="memberRole"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-parking-yellow/60 focus:border-parking-yellow outline-none text-sm font-semibold text-parking-yellow"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-semibold"
                 >
-                  <option value="COLLABORATOR">Colaborador (solo cobros y facturas)</option>
-                  <option value="ADMIN">Administrador (clientes, cobros, admins y colaboradores)</option>
+                  <option value="COLLABORATOR">Colaborador</option>
+                  <option value="ADMIN">Administrador</option>
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Nombre Completo *
                 </label>
                 <input
                   id="collabName"
                   type="text"
                   required
-                  placeholder="Ej: Wilson o Juan Pérez"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm text-white"
+                  placeholder="Ej: Juan Pérez"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Usuario de Ingreso *
                 </label>
                 <input
                   id="collabUsername"
                   type="text"
                   required
-                  placeholder="Ej: Wilson o juan"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                  placeholder="Ej: juan"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider themed-muted mb-1">
                   Contraseña *
                 </label>
                 <input
@@ -675,33 +774,42 @@
                   type="text"
                   required
                   placeholder="Ej: 123"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono text-white"
+                  class="themed-input w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono"
                 />
               </div>
 
-              <button
-                type="submit"
-                class="w-full py-2.5 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
-              >
-                + Guardar Usuario
-              </button>
+              <div class="flex gap-2">
+                <button
+                  id="teamSubmitBtn"
+                  type="submit"
+                  class="themed-accent-btn flex-1 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  + Guardar Colaborador
+                </button>
+                <button
+                  type="button"
+                  onclick="resetTeamForm()"
+                  class="themed-input px-4 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+              </div>
             </form>
           </div>
 
-          <!-- Listas de Administradores y Colaboradores -->
           <div class="lg:col-span-7 space-y-6">
-            <div class="bg-parking-navy/80 border border-parking-yellow/40 rounded-2xl p-6">
-              <h3 class="font-display text-lg font-bold text-parking-yellow uppercase mb-1">
-                Administradores Registrados
+            <div id="superAdminAdminsSection" class="hidden themed-card border rounded-2xl p-6">
+              <h3 class="font-display text-lg font-bold themed-accent-text uppercase mb-1">
+                Administradores Registrados (Solo Super Admin)
               </h3>
-              <p class="text-xs text-slate-400 mb-4">
-                El Super Administrador puede eliminar a cualquier administrador (incluido Wilson) cuando lo desee.
+              <p class="text-xs themed-muted mb-4">
+                El Super Administrador puede editar o eliminar a cualquier administrador, incluyendo a Wilson.
               </p>
               <div id="adminsList" class="space-y-3"></div>
             </div>
 
-            <div class="bg-parking-navy/80 border border-slate-800 rounded-2xl p-6">
-              <h3 class="font-display text-lg font-bold text-white uppercase mb-4">
+            <div class="themed-card border rounded-2xl p-6">
+              <h3 class="font-display text-lg font-bold uppercase mb-4">
                 Colaboradores Registrados
               </h3>
               <div id="collaboratorsList" class="space-y-3"></div>
@@ -713,26 +821,26 @@
       <!-- TAB 4: SUSCRIPCIÓN Y SERVICIO (EXCLUSIVO SUPER ADMIN) -->
       <section id="tab-subscription" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-6 bg-parking-navy/90 border border-parking-yellow/50 rounded-2xl p-6 space-y-5">
+          <div class="lg:col-span-6 themed-card border rounded-2xl p-6 space-y-5">
             <div class="flex items-start justify-between gap-4">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-parking-yellow text-slate-950">
+                <span class="themed-accent-btn px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase">
                   Control Exclusivo Super Admin
                 </span>
-                <h2 class="font-display text-xl font-bold text-white uppercase mt-2">
+                <h2 class="font-display text-xl font-bold uppercase mt-2">
                   Estado y Valor de la Suscripción
                 </h2>
-                <p class="text-xs text-slate-400 mt-1">
+                <p class="text-xs themed-muted mt-1">
                   Habilita o deshabilita el acceso del parqueadero de forma manual y ajusta el valor de la membresía cuando lo decidas.
                 </p>
               </div>
               <div id="serviceStatusBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold uppercase"></div>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-4">
+            <div class="p-4 rounded-2xl themed-input border flex items-center justify-between gap-4">
               <div>
-                <p class="text-sm font-bold text-white">Acceso del Parqueadero al Sistema</p>
-                <p id="serviceStatusDescription" class="text-xs text-slate-400 mt-0.5"></p>
+                <p class="text-sm font-bold">Acceso del Parqueadero al Sistema</p>
+                <p id="serviceStatusDescription" class="text-xs themed-muted mt-0.5"></p>
               </div>
               <button
                 id="toggleServiceBtn"
@@ -742,8 +850,8 @@
               ></button>
             </div>
 
-            <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
-              <label class="block text-xs font-semibold uppercase tracking-wider text-parking-yellow">
+            <div class="p-4 rounded-2xl themed-input border space-y-3">
+              <label class="block text-xs font-semibold uppercase tracking-wider themed-accent-text">
                 Valor Actual de la Membresía (COP)
               </label>
               <div class="flex gap-2.5">
@@ -752,42 +860,42 @@
                   type="number"
                   min="0"
                   step="500"
-                  class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-parking-yellow outline-none text-sm font-mono font-bold text-white"
+                  class="themed-surface flex-1 px-3.5 py-2 rounded-xl border outline-none text-sm font-mono font-bold"
                 />
                 <button
                   type="button"
                   onclick="updateSubscriptionFee()"
-                  class="px-4 py-2 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-xs uppercase cursor-pointer"
+                  class="themed-accent-btn px-4 py-2 rounded-xl font-bold text-xs uppercase cursor-pointer"
                 >
                   Actualizar Valor
                 </button>
               </div>
-              <p class="text-[11px] text-slate-400">
-                Valor configurado actualmente: <strong id="currentFeeDisplay" class="text-parking-yellow font-mono"></strong>
+              <p class="text-[11px] themed-muted">
+                Valor configurado actualmente: <strong id="currentFeeDisplay" class="themed-accent-text font-mono"></strong>
               </p>
             </div>
 
-            <form onsubmit="recordManualSubscriptionPayment(event)" class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-3">
-              <p class="text-xs font-bold uppercase tracking-wider text-sky-300">
+            <form onsubmit="recordManualSubscriptionPayment(event)" class="p-4 rounded-2xl themed-input border space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-sky-400">
                 Registrar Pago Manual de Membresía
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Monto recibido (COP)</label>
+                  <label class="block text-[11px] themed-muted mb-1">Monto recibido (COP)</label>
                   <input
                     id="subPaymentAmount"
                     type="number"
                     min="0"
                     step="500"
                     required
-                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white"
+                    class="themed-surface w-full px-3 py-2 rounded-xl border text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label class="block text-[11px] text-slate-400 mb-1">Medio de pago</label>
+                  <label class="block text-[11px] themed-muted mb-1">Medio de pago</label>
                   <select
                     id="subPaymentMethod"
-                    class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+                    class="themed-surface w-full px-3 py-2 rounded-xl border text-xs"
                   >
                     <option value="Nequi">Nequi</option>
                     <option value="Transferencia">Transferencia</option>
@@ -796,28 +904,28 @@
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Nota / Referencia manual</label>
+                <label class="block text-[11px] themed-muted mb-1">Nota / Referencia manual</label>
                 <input
                   id="subPaymentNote"
                   type="text"
                   placeholder="Ej: Abono mensualidad acordada"
-                  class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"
+                  class="themed-surface w-full px-3 py-2 rounded-xl border text-xs"
                 />
               </div>
               <button
                 type="submit"
-                class="w-full py-2.5 rounded-xl bg-parking-blue hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+                class="w-full py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
               >
                 + Guardar Registro en Historial
               </button>
             </form>
           </div>
 
-          <div class="lg:col-span-6 bg-parking-navy/80 border border-slate-800 rounded-2xl p-6">
-            <h3 class="font-display text-lg font-bold text-white uppercase mb-1">
+          <div class="lg:col-span-6 themed-card border rounded-2xl p-6">
+            <h3 class="font-display text-lg font-bold uppercase mb-1">
               Historial Manual de Suscripción
             </h3>
-            <p class="text-xs text-slate-400 mb-4">
+            <p class="text-xs themed-muted mb-4">
               Puedes eliminar cualquier registro que desees corregir.
             </p>
             <div id="subscriptionHistoryList" class="space-y-3"></div>
@@ -829,18 +937,18 @@
 
   <!-- MODAL MEDIO DE PAGO -->
   <div id="paymentMethodModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-parking-navy border border-parking-yellow/60 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+    <div class="themed-card border rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
       <div class="h-2 hazard-border w-full"></div>
       <div class="p-6 space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="font-display text-xl font-bold text-white uppercase">Registrar Pago</h3>
-          <button onclick="closePaymentMethodModal()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+          <h3 class="font-display text-xl font-bold uppercase">Registrar Pago</h3>
+          <button onclick="closePaymentMethodModal()" class="themed-muted hover:opacity-100 text-lg font-bold cursor-pointer">✕</button>
         </div>
 
-        <div id="paymentModalSummary" class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1"></div>
+        <div id="paymentModalSummary" class="p-3.5 rounded-xl themed-input border text-xs space-y-1"></div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-parking-yellow mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider themed-accent-text mb-2">
             ¿Por qué medio pagó el cliente? *
           </label>
           <div class="grid grid-cols-3 gap-2.5">
@@ -848,7 +956,7 @@
               type="button"
               data-method="Nequi"
               onclick="selectPaymentMethod('Nequi')"
-              class="pay-method-btn py-3 px-2 rounded-xl border border-slate-700 bg-slate-950 hover:border-parking-yellow text-xs font-bold text-white transition cursor-pointer"
+              class="pay-method-btn py-3 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
             >
               Nequi
             </button>
@@ -856,7 +964,7 @@
               type="button"
               data-method="Transferencia"
               onclick="selectPaymentMethod('Transferencia')"
-              class="pay-method-btn py-3 px-2 rounded-xl border border-slate-700 bg-slate-950 hover:border-parking-yellow text-xs font-bold text-white transition cursor-pointer"
+              class="pay-method-btn py-3 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
             >
               Transferencia
             </button>
@@ -864,7 +972,7 @@
               type="button"
               data-method="Efectivo"
               onclick="selectPaymentMethod('Efectivo')"
-              class="pay-method-btn py-3 px-2 rounded-xl border border-slate-700 bg-slate-950 hover:border-parking-yellow text-xs font-bold text-white transition cursor-pointer"
+              class="pay-method-btn py-3 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
             >
               Efectivo
             </button>
@@ -875,14 +983,14 @@
           <button
             type="button"
             onclick="closePaymentMethodModal()"
-            class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+            class="themed-input flex-1 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="button"
             onclick="confirmPaymentAndGenerateInvoice()"
-            class="flex-1 py-2.5 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            class="themed-accent-btn flex-1 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             Generar Recibo
           </button>
@@ -893,12 +1001,12 @@
 
   <!-- MODAL FACTURA / COMPROBANTE -->
   <div id="invoiceModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-950 border border-slate-700 rounded-2xl max-w-lg w-full my-8 overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 bg-parking-navy border-b border-slate-800 flex items-center justify-between no-print">
-        <span class="font-display text-sm font-bold uppercase tracking-wider text-parking-yellow">
+    <div class="themed-card border rounded-2xl max-w-lg w-full my-8 overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 themed-surface border-b flex items-center justify-between no-print">
+        <span class="font-display text-sm font-bold uppercase tracking-wider themed-accent-text">
           Comprobante de Pago Generado
         </span>
-        <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+        <button onclick="closeInvoiceModal()" class="themed-muted hover:opacity-100 text-lg font-bold cursor-pointer">✕</button>
       </div>
 
       <div id="printableInvoiceArea" class="p-6 bg-white text-slate-900 space-y-4">
@@ -952,25 +1060,25 @@
         </p>
       </div>
 
-      <div class="p-4 bg-slate-900 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
+      <div class="p-4 themed-surface border-t grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
         <button
           type="button"
           onclick="window.print()"
-          class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer"
+          class="themed-input py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer"
         >
           Imprimir
         </button>
         <button
           type="button"
           onclick="downloadInvoicePDF()"
-          class="py-2.5 px-3 rounded-xl bg-parking-blue hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+          class="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold cursor-pointer"
         >
           PDF
         </button>
         <button
           type="button"
           onclick="downloadInvoiceImage()"
-          class="py-2.5 px-3 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 text-xs font-bold cursor-pointer"
+          class="themed-accent-btn py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer"
         >
           Imagen PNG
         </button>
@@ -986,7 +1094,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'parqueadero_santa_marta_v2';
+    const STORAGE_KEY = 'parqueadero_santa_marta_v3';
+    const USER_ICONS = ['🚗', '🚙', '🅿️', '🛡️', '🔑', '🚦', '⚡', '🕶️'];
 
     function getCurrentYearMonth() {
       const now = new Date();
@@ -1006,6 +1115,8 @@
     const defaultState = {
       session: null,
       activeMonth: getCurrentYearMonth(),
+      theme: 'parking',
+      userIcons: {},
       subscription: {
         active: true,
         fee: 10000,
@@ -1057,7 +1168,7 @@
           monthlyFee: 140000,
           installments: 2,
           payDay1: 3,
-          payDay2: 18,
+          payDay2: 13,
           photo: ''
         }
       ],
@@ -1074,15 +1185,16 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
-        const admins = Array.isArray(parsed.admins) ? parsed.admins : structuredClone(defaultState.admins);
         return {
           ...structuredClone(defaultState),
           ...parsed,
+          theme: parsed.theme || 'parking',
+          userIcons: parsed.userIcons && typeof parsed.userIcons === 'object' ? parsed.userIcons : {},
           subscription: {
             ...structuredClone(defaultState.subscription),
             ...(parsed.subscription || {})
           },
-          admins,
+          admins: Array.isArray(parsed.admins) ? parsed.admins : structuredClone(defaultState.admins),
           collaborators: Array.isArray(parsed.collaborators) ? parsed.collaborators : structuredClone(defaultState.collaborators),
           clients: Array.isArray(parsed.clients) ? parsed.clients : structuredClone(defaultState.clients),
           payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {}
@@ -1094,6 +1206,41 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme(themeName) {
+      state.theme = themeName || 'parking';
+      document.body.setAttribute('data-theme', state.theme);
+      const sel = document.getElementById('themeSelector');
+      if (sel) sel.value = state.theme;
+      saveState();
+    }
+
+    function changeTheme(themeName) {
+      applyTheme(themeName);
+    }
+
+    function getUserIconKey() {
+      if (!state.session) return 'guest';
+      return `${state.session.role}_${state.session.username}`;
+    }
+
+    function renderUserIcon() {
+      const iconEl = document.getElementById('userAvatarIcon');
+      if (!iconEl) return;
+      const key = getUserIconKey();
+      iconEl.textContent = state.userIcons[key] || '🚗';
+    }
+
+    function cycleUserIcon() {
+      if (!state.session) return;
+      const key = getUserIconKey();
+      const current = state.userIcons[key] || USER_ICONS[0];
+      const idx = USER_ICONS.indexOf(current);
+      const next = USER_ICONS[(idx + 1) % USER_ICONS.length];
+      state.userIcons[key] = next;
+      saveState();
+      renderUserIcon();
     }
 
     function togglePasswordVisibility(inputId, btn) {
@@ -1177,6 +1324,9 @@
     function initApp() {
       if (!state.session) return;
 
+      applyTheme(state.theme);
+      renderUserIcon();
+
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
 
@@ -1191,30 +1341,37 @@
       const navSub = document.getElementById('nav-subscription');
       const adminNotice = document.getElementById('adminSubscriptionNotice');
       const btnQuickNewClient = document.getElementById('btnQuickNewClient');
+      const roleSelectWrap = document.getElementById('superAdminRoleSelectorWrap');
+      const adminsSec = document.getElementById('superAdminAdminsSection');
 
       navClients.classList.add('hidden');
       navCollabs.classList.add('hidden');
       navSub.classList.add('hidden');
       adminNotice.classList.add('hidden');
       btnQuickNewClient.classList.add('hidden');
+      roleSelectWrap.classList.add('hidden');
+      adminsSec.classList.add('hidden');
 
       if (role === 'SUPER_ADMIN') {
         badge.textContent = 'Super Administrador';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950';
         navClients.classList.remove('hidden');
         navCollabs.classList.remove('hidden');
         navSub.classList.remove('hidden');
         btnQuickNewClient.classList.remove('hidden');
+        roleSelectWrap.classList.remove('hidden');
+        adminsSec.classList.remove('hidden');
+        document.getElementById('teamFormTitle').textContent = 'Añadir Usuario (Colaborador o Admin)';
+        document.getElementById('teamFormSubtitle').textContent = 'Como Super Admin puedes crear colaboradores o administradores y gestionar todos.';
       } else if (role === 'ADMIN') {
         badge.textContent = 'Administrador';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-parking-yellow text-slate-950';
         navClients.classList.remove('hidden');
         navCollabs.classList.remove('hidden');
         adminNotice.classList.remove('hidden');
         btnQuickNewClient.classList.remove('hidden');
+        document.getElementById('teamFormTitle').textContent = 'Añadir Colaborador';
+        document.getElementById('teamFormSubtitle').textContent = 'Agrega, edita o elimina colaboradores. Solo podrán ver Control de Pagos y facturas.';
       } else {
         badge.textContent = 'Colaborador';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-400 text-slate-950';
       }
 
       switchTab('payments');
@@ -1231,10 +1388,9 @@
         const navBtn = document.getElementById(`nav-${t}`);
         if (navBtn) {
           const active = t === tabName;
-          navBtn.classList.toggle('border-parking-yellow', active);
-          navBtn.classList.toggle('text-parking-yellow', active);
-          navBtn.classList.toggle('border-transparent', !active);
-          navBtn.classList.toggle('text-slate-400', !active && t !== 'subscription');
+          navBtn.style.borderColor = active ? 'var(--accent-primary)' : 'transparent';
+          navBtn.classList.toggle('themed-accent-text', active || t === 'subscription');
+          navBtn.classList.toggle('themed-muted', !active && t !== 'subscription');
         }
       });
 
@@ -1248,6 +1404,25 @@
       saveState();
       renderPayments();
       renderKPIs();
+    }
+
+    function isDueOrOverdue(monthStr, payDay) {
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+      const curDay = now.getDate();
+
+      const parts = String(monthStr || '').split('-');
+      const targetYear = Number(parts[0]);
+      const targetMonth = Number(parts[1]);
+      const dueDay = Number(payDay || 1);
+
+      if (!targetYear || !targetMonth) return false;
+      if (targetYear < curYear) return true;
+      if (targetYear > curYear) return false;
+      if (targetMonth < curMonth) return true;
+      if (targetMonth > curMonth) return false;
+      return curDay >= dueDay;
     }
 
     function getInstallmentAmount(client) {
@@ -1268,11 +1443,13 @@
       let pending = 0;
       let paidCount = 0;
       let pendingCount = 0;
+      let overdueCount = 0;
 
       state.clients.forEach(client => {
         const count = Number(client.installments) === 2 ? 2 : 1;
         const amt = getInstallmentAmount(client);
         for (let q = 1; q <= count; q++) {
+          const payDay = q === 1 ? client.payDay1 : client.payDay2;
           const key = getInstallmentKey(state.activeMonth, client.id, q);
           if (state.payments[key]) {
             collected += Number(state.payments[key].amount || amt);
@@ -1280,6 +1457,9 @@
           } else {
             pending += amt;
             pendingCount++;
+            if (isDueOrOverdue(state.activeMonth, payDay)) {
+              overdueCount++;
+            }
           }
         }
       });
@@ -1289,6 +1469,7 @@
       document.getElementById('kpiPaidCount').textContent = `${paidCount} cuota(s) pagada(s)`;
       document.getElementById('kpiPending').textContent = formatCOP(pending);
       document.getElementById('kpiPendingCount').textContent = `${pendingCount} cuota(s) pendiente(s)`;
+      document.getElementById('kpiOverdueCount').textContent = overdueCount;
       document.getElementById('kpiInstallmentsSplit').textContent = `${oneCount} / ${twoCount}`;
     }
 
@@ -1318,52 +1499,68 @@
           const key = getInstallmentKey(state.activeMonth, client.id, q);
           const payment = state.payments[key] || null;
           const isPaid = Boolean(payment);
+          const isAlertRed = !isPaid && isDueOrOverdue(state.activeMonth, payDay);
 
           if (statusFilter === 'PAID' && !isPaid) continue;
           if (statusFilter === 'PENDING' && isPaid) continue;
+          if (statusFilter === 'OVERDUE' && !isAlertRed) continue;
 
-          items.push({ client, q, totalInstallments, payDay, amt, payment, isPaid });
+          items.push({ client, q, totalInstallments, payDay, amt, payment, isPaid, isAlertRed });
         }
       });
 
       if (items.length === 0) {
         container.innerHTML = `
-          <div class="col-span-full bg-parking-navy/60 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">
-            No hay cuotas que coincidan con el filtro actual en <strong class="text-white">${state.activeMonth}</strong>.
+          <div class="col-span-full themed-card border rounded-2xl p-8 text-center text-sm themed-muted">
+            No hay cuotas que coincidan con el filtro actual en <strong>${state.activeMonth}</strong>.
           </div>
         `;
         return;
       }
 
-      container.innerHTML = items.map(({ client, q, totalInstallments, payDay, amt, payment, isPaid }) => {
+      container.innerHTML = items.map(({ client, q, totalInstallments, payDay, amt, payment, isPaid, isAlertRed }) => {
         const quotaLabel = totalInstallments === 2 ? `Cuota ${q} de 2` : 'Pago único (1 cuota)';
         const avatarHtml = client.photo
-          ? `<img src="${client.photo}" alt="${client.plate}" class="w-14 h-14 rounded-xl object-cover border border-slate-700 shrink-0" />`
-          : `<div class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center font-display text-xs font-bold text-slate-400 shrink-0">AUTO</div>`;
+          ? `<img src="${client.photo}" alt="${client.plate}" class="w-14 h-14 rounded-xl object-cover border border-white/15 shrink-0" />`
+          : `<div class="w-14 h-14 rounded-xl themed-input border flex items-center justify-center font-display text-xs font-bold themed-muted shrink-0">AUTO</div>`;
+
+        const cardBorderClass = isPaid
+          ? 'border-emerald-500/45'
+          : (isAlertRed ? 'border-rose-500 bg-rose-950/20 shadow-rose-950/40' : 'border-white/10');
+
+        const statusBadgeHtml = isPaid
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Pagó</span>`
+          : (isAlertRed
+              ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase bg-rose-600 text-white border border-rose-300 animate-pulse">¡No ha pagado!</span>`
+              : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-amber-400/20 text-yellow-300 border border-yellow-400/40">Pendiente</span>`);
 
         return `
-          <div class="bg-parking-navy/90 border ${isPaid ? 'border-emerald-500/40' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
+          <div class="themed-card border ${cardBorderClass} rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
             <div>
+              ${isAlertRed ? `
+                <div class="mb-3 px-3 py-1.5 rounded-xl bg-rose-600/25 border border-rose-500 text-rose-200 text-[11px] font-bold flex items-center justify-between">
+                  <span>ALERTA: Día de pago ${payDay} alcanzado/vencido — NO HA PAGADO</span>
+                </div>
+              ` : ''}
+
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
                   ${avatarHtml}
                   <div>
                     <span class="plate-badge inline-block px-2.5 py-0.5 rounded-md text-sm font-bold">${client.plate}</span>
-                    <h4 class="font-bold text-white text-sm mt-1">${client.name}</h4>
-                    <p class="text-xs font-mono text-slate-400">WA: ${client.whatsapp}</p>
+                    <h4 class="font-bold text-sm mt-1">${client.name}</h4>
+                    <p class="text-xs font-mono themed-muted">WA: ${client.whatsapp}</p>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${isPaid ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-400/20 text-parking-yellow border border-parking-yellow/40'}">
-                  ${isPaid ? 'Pagó' : 'Pendiente'}
-                </span>
+                ${statusBadgeHtml}
               </div>
 
-              <div class="mt-3 pt-3 border-t border-slate-800/90 flex items-center justify-between text-xs">
+              <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
                 <div>
-                  <span class="text-slate-400">${quotaLabel} • </span>
-                  <strong class="text-sky-300">Día ${payDay}</strong>
+                  <span class="themed-muted">${quotaLabel} • </span>
+                  <strong class="${isAlertRed ? 'text-rose-400 font-extrabold' : 'text-sky-400'}">Día ${payDay}</strong>
                 </div>
-                <span class="font-mono font-bold text-base text-white">${formatCOP(amt)}</span>
+                <span class="font-mono font-bold text-base">${formatCOP(amt)}</span>
               </div>
 
               ${isPaid ? `
@@ -1397,7 +1594,7 @@
                 <button
                   type="button"
                   onclick="openPaymentMethodModal('${client.id}', ${q}, ${amt}, '${quotaLabel}', ${payDay})"
-                  class="py-2 px-3 rounded-xl bg-parking-yellow hover:bg-parking-amber text-slate-950 text-xs font-bold cursor-pointer"
+                  class="${isAlertRed ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'themed-accent-btn'} py-2 px-3 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Registrar Pago
                 </button>
@@ -1405,7 +1602,7 @@
                 <button
                   type="button"
                   onclick="openExistingInvoice('${client.id}', ${q})"
-                  class="py-2 px-3 rounded-xl bg-parking-blue hover:bg-blue-700 text-white text-xs font-bold cursor-pointer"
+                  class="py-2 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold cursor-pointer"
                 >
                   Ver Factura
                 </button>
@@ -1545,7 +1742,7 @@
       const list = document.getElementById('clientsDirectoryList');
 
       if (filtered.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 col-span-full">No hay clientes registrados aún.</p>`;
+        list.innerHTML = `<p class="text-xs themed-muted col-span-full">No hay clientes registrados aún.</p>`;
         return;
       }
 
@@ -1555,30 +1752,30 @@
           : `1 cuota: día ${c.payDay1}`;
 
         const thumb = c.photo
-          ? `<img src="${c.photo}" alt="${c.plate}" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0" />`
-          : `<div class="w-16 h-16 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500 shrink-0">SIN FOTO</div>`;
+          ? `<img src="${c.photo}" alt="${c.plate}" class="w-16 h-16 rounded-xl object-cover border border-white/15 shrink-0" />`
+          : `<div class="w-16 h-16 rounded-xl themed-surface border flex items-center justify-center text-[10px] font-bold themed-muted shrink-0">SIN FOTO</div>`;
 
         return `
-          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="themed-input border rounded-2xl p-4 flex flex-col justify-between gap-3">
             <div class="flex items-start gap-3">
               ${thumb}
               <div class="min-w-0 flex-1">
                 <span class="plate-badge inline-block px-2 py-0.5 rounded text-xs font-bold">${c.plate}</span>
-                <p class="font-bold text-white text-sm mt-1 truncate">${c.name}</p>
-                <p class="text-xs font-mono text-slate-400">WA: ${c.whatsapp}</p>
+                <p class="font-bold text-sm mt-1 truncate">${c.name}</p>
+                <p class="text-xs font-mono themed-muted">WA: ${c.whatsapp}</p>
               </div>
             </div>
 
-            <div class="text-xs space-y-1 border-t border-slate-800/80 pt-2.5">
-              <p class="text-slate-300">Mensualidad: <strong class="font-mono text-parking-yellow">${formatCOP(c.monthlyFee)}</strong></p>
-              <p class="text-sky-300 font-medium">${scheduleText}</p>
+            <div class="text-xs space-y-1 border-t border-white/10 pt-2.5">
+              <p>Mensualidad: <strong class="font-mono themed-accent-text">${formatCOP(c.monthlyFee)}</strong></p>
+              <p class="text-sky-400 font-medium">${scheduleText}</p>
             </div>
 
             <div class="flex gap-2">
               <button
                 type="button"
                 onclick="editClient('${c.id}')"
-                class="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                class="themed-surface flex-1 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
               >
                 Editar
               </button>
@@ -1603,9 +1800,9 @@
       selectedPaymentMethod = 'Nequi';
 
       document.getElementById('paymentModalSummary').innerHTML = `
-        <p class="text-white font-bold">${client.name} — <span class="text-parking-yellow font-mono">${client.plate}</span></p>
-        <p class="text-slate-300">${quotaLabel} (Día ${payDay}) • Mes ${state.activeMonth}</p>
-        <p class="text-emerald-300 font-mono font-bold text-sm pt-1">Valor a registrar: ${formatCOP(amount)}</p>
+        <p class="font-bold">${client.name} — <span class="themed-accent-text font-mono">${client.plate}</span></p>
+        <p class="themed-muted">${quotaLabel} (Día ${payDay}) • Mes ${state.activeMonth}</p>
+        <p class="text-emerald-400 font-mono font-bold text-sm pt-1">Valor a registrar: ${formatCOP(amount)}</p>
       `;
 
       highlightSelectedPaymentMethod();
@@ -1625,12 +1822,8 @@
     function highlightSelectedPaymentMethod() {
       document.querySelectorAll('.pay-method-btn').forEach(btn => {
         const isSelected = btn.dataset.method === selectedPaymentMethod;
-        btn.classList.toggle('border-parking-yellow', isSelected);
-        btn.classList.toggle('bg-parking-yellow', isSelected);
-        btn.classList.toggle('text-slate-950', isSelected);
-        btn.classList.toggle('border-slate-700', !isSelected);
-        btn.classList.toggle('bg-slate-950', !isSelected);
-        btn.classList.toggle('text-white', !isSelected);
+        btn.classList.toggle('themed-accent-btn', isSelected);
+        btn.classList.toggle('themed-input', !isSelected);
       });
     }
 
@@ -1751,61 +1944,90 @@
       pdf.save(`${currentInvoiceData?.record?.receiptNo || 'recibo'}.pdf`);
     }
 
-    function addTeamMember(e) {
+    function resetTeamForm() {
+      document.getElementById('collabForm').reset();
+      document.getElementById('teamEditId').value = '';
+      document.getElementById('teamEditType').value = '';
+      document.getElementById('teamSubmitBtn').textContent =
+        state.session?.role === 'SUPER_ADMIN' ? '+ Guardar Usuario' : '+ Guardar Colaborador';
+    }
+
+    function saveTeamMember(e) {
       e.preventDefault();
-      const role = document.getElementById('memberRole').value;
+      const isSuperAdmin = state.session?.role === 'SUPER_ADMIN';
+      const editId = document.getElementById('teamEditId').value;
+      const editType = document.getElementById('teamEditType').value;
+      const targetRole = isSuperAdmin ? document.getElementById('memberRole').value : 'COLLABORATOR';
       const name = document.getElementById('collabName').value.trim();
       const username = document.getElementById('collabUsername').value.trim();
       const password = document.getElementById('collabPassword').value.trim();
 
       if (!name || !username || !password) return;
 
-      const exists =
-        username.toLowerCase() === 'ya' ||
-        state.admins.some(a => a.username.toLowerCase() === username.toLowerCase()) ||
-        state.collaborators.some(c => c.username.toLowerCase() === username.toLowerCase());
-
-      if (exists) {
-        alert('Ese nombre de usuario ya está registrado.');
+      if (username.toLowerCase() === 'ya') {
+        alert('Ese nombre de usuario está reservado.');
         return;
       }
 
-      const member = {
-        id: (role === 'ADMIN' ? 'adm-' : 'col-') + Date.now(),
-        name,
-        username,
-        password,
-        active: true
-      };
-
-      if (role === 'ADMIN') {
-        state.admins.push(member);
+      if (editId) {
+        if (editType === 'ADMIN' && !isSuperAdmin) {
+          alert('Solo el Super Administrador puede editar administradores.');
+          return;
+        }
+        if (editType === 'ADMIN') {
+          const idx = state.admins.findIndex(a => a.id === editId);
+          if (idx !== -1) state.admins[idx] = { ...state.admins[idx], name, username, password };
+        } else {
+          const idx = state.collaborators.findIndex(c => c.id === editId);
+          if (idx !== -1) state.collaborators[idx] = { ...state.collaborators[idx], name, username, password };
+        }
       } else {
-        state.collaborators.push(member);
+        const exists =
+          state.admins.some(a => a.username.toLowerCase() === username.toLowerCase()) ||
+          state.collaborators.some(c => c.username.toLowerCase() === username.toLowerCase());
+
+        if (exists) {
+          alert('Ese nombre de usuario ya está registrado.');
+          return;
+        }
+
+        const newItem = {
+          id: (targetRole === 'ADMIN' ? 'adm-' : 'col-') + Date.now(),
+          name,
+          username,
+          password,
+          active: true
+        };
+
+        if (targetRole === 'ADMIN' && isSuperAdmin) {
+          state.admins.push(newItem);
+        } else {
+          state.collaborators.push(newItem);
+        }
       }
 
       saveState();
-      document.getElementById('collabForm').reset();
+      resetTeamForm();
       renderTeamLists();
     }
 
-    function toggleAdminStatus(id) {
-      const a = state.admins.find(item => item.id === id);
-      if (!a) return;
-      a.active = !a.active;
-      saveState();
-      renderTeamLists();
-    }
+    function startEditTeamMember(type, id) {
+      const isSuperAdmin = state.session?.role === 'SUPER_ADMIN';
+      if (type === 'ADMIN' && !isSuperAdmin) return;
+      const sourceList = type === 'ADMIN' ? state.admins : state.collaborators;
+      const item = sourceList.find(x => x.id === id);
+      if (!item) return;
 
-    function editAdminPassword(id) {
-      const a = state.admins.find(item => item.id === id);
-      if (!a) return;
-      const nextPass = prompt(`Nueva contraseña para administrador ${a.name} (${a.username}):`, a.password);
-      if (nextPass && nextPass.trim()) {
-        a.password = nextPass.trim();
-        saveState();
-        renderTeamLists();
+      document.getElementById('teamEditId').value = item.id;
+      document.getElementById('teamEditType').value = type;
+      document.getElementById('collabName').value = item.name;
+      document.getElementById('collabUsername').value = item.username;
+      document.getElementById('collabPassword').value = item.password;
+      if (isSuperAdmin) {
+        document.getElementById('memberRole').value = type;
       }
+      document.getElementById('teamSubmitBtn').textContent = 'Guardar Cambios';
+      document.getElementById('collabName').focus();
     }
 
     function deleteAdmin(id) {
@@ -1821,25 +2043,6 @@
       renderTeamLists();
     }
 
-    function toggleCollaboratorStatus(id) {
-      const c = state.collaborators.find(item => item.id === id);
-      if (!c) return;
-      c.active = !c.active;
-      saveState();
-      renderTeamLists();
-    }
-
-    function editCollaboratorPassword(id) {
-      const c = state.collaborators.find(item => item.id === id);
-      if (!c) return;
-      const nextPass = prompt(`Nueva contraseña para ${c.name} (${c.username}):`, c.password);
-      if (nextPass && nextPass.trim()) {
-        c.password = nextPass.trim();
-        saveState();
-        renderTeamLists();
-      }
-    }
-
     function deleteCollaborator(id) {
       if (!confirm('¿Eliminar este colaborador?')) return;
       state.collaborators = state.collaborators.filter(c => c.id !== id);
@@ -1852,22 +2055,17 @@
       const adminsList = document.getElementById('adminsList');
       const collabsList = document.getElementById('collaboratorsList');
 
-      if (adminsList) {
+      if (isSuperAdmin && adminsList) {
         if (state.admins.length === 0) {
-          adminsList.innerHTML = `<p class="text-xs text-slate-400">No hay administradores registrados actualmente.</p>`;
+          adminsList.innerHTML = `<p class="text-xs themed-muted">No hay administradores registrados.</p>`;
         } else {
           adminsList.innerHTML = state.admins.map((a, idx) => `
-            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="themed-input border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
-                  <p class="font-bold text-sm text-white">${a.name}</p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${a.active ? 'bg-parking-yellow/20 text-parking-yellow' : 'bg-rose-500/20 text-rose-300'}">
-                    ${a.active ? 'Administrador Activo' : 'Inactivo'}
-                  </span>
-                </div>
-                <p class="text-xs font-mono text-slate-400 mt-1">
-                  Usuario: <strong class="text-slate-200">${a.username}</strong> •
-                  Clave: <strong id="admin-pass-${idx}" class="text-parking-yellow" data-pass="${a.password}">••••</strong>
+                <p class="font-bold text-sm">${a.name}</p>
+                <p class="text-xs font-mono themed-muted mt-1">
+                  Usuario: <strong>${a.username}</strong> •
+                  Clave: <strong id="admin-pass-${idx}" class="themed-accent-text" data-pass="${a.password}">••••</strong>
                   <button
                     type="button"
                     onclick="toggleSecretView('admin-pass-${idx}')"
@@ -1877,31 +2075,21 @@
                   </button>
                 </p>
               </div>
-
               <div class="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
-                  onclick="editAdminPassword('${a.id}')"
-                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                  onclick="startEditTeamMember('ADMIN', '${a.id}')"
+                  class="themed-surface px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer"
                 >
-                  Clave
+                  Editar
                 </button>
                 <button
                   type="button"
-                  onclick="toggleAdminStatus('${a.id}')"
-                  class="px-3 py-1.5 rounded-lg bg-parking-blue hover:bg-blue-700 text-xs font-semibold text-white cursor-pointer"
+                  onclick="deleteAdmin('${a.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-200 cursor-pointer"
                 >
-                  ${a.active ? 'Pausar' : 'Activar'}
+                  Eliminar
                 </button>
-                ${isSuperAdmin ? `
-                  <button
-                    type="button"
-                    onclick="deleteAdmin('${a.id}')"
-                    class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-200 cursor-pointer"
-                  >
-                    Eliminar
-                  </button>
-                ` : ''}
               </div>
             </div>
           `).join('');
@@ -1910,20 +2098,15 @@
 
       if (collabsList) {
         if (state.collaborators.length === 0) {
-          collabsList.innerHTML = `<p class="text-xs text-slate-400">No hay colaboradores registrados.</p>`;
+          collabsList.innerHTML = `<p class="text-xs themed-muted">No hay colaboradores registrados.</p>`;
         } else {
           collabsList.innerHTML = state.collaborators.map((c, idx) => `
-            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="themed-input border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
-                  <p class="font-bold text-sm text-white">${c.name}</p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${c.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                    ${c.active ? 'Activo' : 'Inactivo'}
-                  </span>
-                </div>
-                <p class="text-xs font-mono text-slate-400 mt-1">
-                  Usuario: <strong class="text-slate-200">${c.username}</strong> •
-                  Clave: <strong id="collab-pass-${idx}" class="text-parking-yellow" data-pass="${c.password}">••••</strong>
+                <p class="font-bold text-sm">${c.name}</p>
+                <p class="text-xs font-mono themed-muted mt-1">
+                  Usuario: <strong>${c.username}</strong> •
+                  Clave: <strong id="collab-pass-${idx}" class="themed-accent-text" data-pass="${c.password}">••••</strong>
                   <button
                     type="button"
                     onclick="toggleSecretView('collab-pass-${idx}')"
@@ -1933,28 +2116,20 @@
                   </button>
                 </p>
               </div>
-
               <div class="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
-                  onclick="editCollaboratorPassword('${c.id}')"
-                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white cursor-pointer"
+                  onclick="startEditTeamMember('COLLABORATOR', '${c.id}')"
+                  class="themed-surface px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer"
                 >
-                  Clave
-                </button>
-                <button
-                  type="button"
-                  onclick="toggleCollaboratorStatus('${c.id}')"
-                  class="px-3 py-1.5 rounded-lg bg-parking-blue hover:bg-blue-700 text-xs font-semibold text-white cursor-pointer"
-                >
-                  ${c.active ? 'Pausar' : 'Activar'}
+                  Editar
                 </button>
                 <button
                   type="button"
                   onclick="deleteCollaborator('${c.id}')"
                   class="px-3 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-200 cursor-pointer"
                 >
-                  Quitar
+                  Eliminar
                 </button>
               </div>
             </div>
@@ -1998,16 +2173,16 @@
 
       const historyEl = document.getElementById('subscriptionHistoryList');
       if (!state.subscription.history || state.subscription.history.length === 0) {
-        historyEl.innerHTML = `<p class="text-xs text-slate-400">No hay registros en el historial.</p>`;
+        historyEl.innerHTML = `<p class="text-xs themed-muted">No hay registros en el historial.</p>`;
         return;
       }
 
       historyEl.innerHTML = state.subscription.history.map(item => `
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+        <div class="themed-input border rounded-xl p-3.5 flex items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-mono font-bold text-parking-yellow">${formatCOP(item.amount)} <span class="text-xs font-sans text-sky-300">(${item.method})</span></p>
-            <p class="text-xs text-slate-300 mt-0.5">${item.note || 'Registro manual de suscripción'}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${item.recordedAt}</p>
+            <p class="text-sm font-mono font-bold themed-accent-text">${formatCOP(item.amount)} <span class="text-xs font-sans text-sky-400">(${item.method})</span></p>
+            <p class="text-xs mt-0.5">${item.note || 'Registro manual de suscripción'}</p>
+            <p class="text-[11px] themed-muted mt-0.5">${item.recordedAt}</p>
           </div>
           <button
             type="button"
@@ -2070,6 +2245,8 @@
       renderTeamLists();
       renderSubscriptionPanel();
     }
+
+    applyTheme(state.theme);
 
     if (state.session) {
       initApp();
