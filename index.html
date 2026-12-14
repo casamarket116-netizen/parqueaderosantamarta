@@ -7,6 +7,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -352,7 +354,7 @@
     </div>
 
     <div class="relative z-10 text-center text-[11px] themed-muted font-mono">
-      PARQUEADERO SANTA MARTA • OPERACIÓN PRIVADA
+      PARQUEADERO SANTA MARTA • NUBE FIREBASE ACTIVA
     </div>
   </div>
 
@@ -1094,7 +1096,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'parqueadero_santa_marta_v3';
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpPI7mEaYK-k27LoyfyNDLhG4Dbm7fZAQ",
+      authDomain: "parqueadero-santa-marta.firebaseapp.com",
+      databaseURL: "https://parqueadero-santa-marta-default-rtdb.firebaseio.com",
+      projectId: "parqueadero-santa-marta",
+      storageBucket: "parqueadero-santa-marta.firebasestorage.app",
+      messagingSenderId: "953891373882",
+      appId: "1:953891373882:web:5362c5e2adc5c681f64603",
+      measurementId: "G-M9V57VCR4Q"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const dbRef = firebase.database().ref('parqueaderoSantaMarta/state');
+
+    const STORAGE_KEY = 'parqueadero_santa_marta_fb_v1';
     const USER_ICONS = ['🚗', '🚙', '🅿️', '🛡️', '🔑', '🚦', '⚡', '🕶️'];
 
     function getCurrentYearMonth() {
@@ -1175,49 +1191,81 @@
       payments: {}
     };
 
-    let state = loadState();
-    let pendingPaymentContext = null;
-    let selectedPaymentMethod = 'Nequi';
-    let currentInvoiceData = null;
+    function normalizeState(rawData) {
+      const base = structuredClone(defaultState);
+      if (!rawData || typeof rawData !== 'object') return base;
+      return {
+        ...base,
+        ...rawData,
+        theme: rawData.theme || 'parking',
+        userIcons: rawData.userIcons && typeof rawData.userIcons === 'object' ? rawData.userIcons : {},
+        subscription: {
+          ...base.subscription,
+          ...(rawData.subscription || {}),
+          history: Array.isArray(rawData.subscription?.history) ? rawData.subscription.history : base.subscription.history
+        },
+        admins: Array.isArray(rawData.admins) ? rawData.admins : base.admins,
+        collaborators: Array.isArray(rawData.collaborators) ? rawData.collaborators : base.collaborators,
+        clients: Array.isArray(rawData.clients) ? rawData.clients : base.clients,
+        payments: rawData.payments && typeof rawData.payments === 'object' ? rawData.payments : {}
+      };
+    }
 
-    function loadState() {
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          theme: parsed.theme || 'parking',
-          userIcons: parsed.userIcons && typeof parsed.userIcons === 'object' ? parsed.userIcons : {},
-          subscription: {
-            ...structuredClone(defaultState.subscription),
-            ...(parsed.subscription || {})
-          },
-          admins: Array.isArray(parsed.admins) ? parsed.admins : structuredClone(defaultState.admins),
-          collaborators: Array.isArray(parsed.collaborators) ? parsed.collaborators : structuredClone(defaultState.collaborators),
-          clients: Array.isArray(parsed.clients) ? parsed.clients : structuredClone(defaultState.clients),
-          payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {}
-        };
+        return normalizeState(raw ? JSON.parse(raw) : null);
       } catch (e) {
         return structuredClone(defaultState);
       }
     }
 
+    let state = loadLocalState();
+    let pendingPaymentContext = null;
+    let selectedPaymentMethod = 'Nequi';
+    let currentInvoiceData = null;
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+      dbRef.set(state).catch(err => {
+        console.error('Error guardando en Firebase Realtime Database:', err);
+      });
     }
 
-    function applyTheme(themeName) {
+    function syncFromFirebase() {
+      dbRef.on('value', snapshot => {
+        const cloudVal = snapshot.val();
+        if (cloudVal) {
+          state = normalizeState(cloudVal);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+          applyTheme(state.theme, false);
+          if (state.session) {
+            initApp(false);
+          } else {
+            renderAll();
+          }
+        } else {
+          dbRef.set(state).catch(err => console.error('Error inicializando datos en Firebase:', err));
+        }
+      });
+    }
+
+    function applyTheme(themeName, shouldSave = true) {
       state.theme = themeName || 'parking';
       document.body.setAttribute('data-theme', state.theme);
       const sel = document.getElementById('themeSelector');
       if (sel) sel.value = state.theme;
-      saveState();
+      if (shouldSave) saveState();
     }
 
     function changeTheme(themeName) {
-      applyTheme(themeName);
+      applyTheme(themeName, true);
     }
 
     function getUserIconKey() {
@@ -1321,10 +1369,10 @@
       document.getElementById('loginForm').reset();
     }
 
-    function initApp() {
+    function initApp(resetToPayments = true) {
       if (!state.session) return;
 
-      applyTheme(state.theme);
+      applyTheme(state.theme, false);
       renderUserIcon();
 
       document.getElementById('loginScreen').classList.add('hidden');
@@ -1374,8 +1422,11 @@
         badge.textContent = 'Colaborador';
       }
 
-      switchTab('payments');
-      renderAll();
+      if (resetToPayments) {
+        switchTab('payments');
+      } else {
+        renderAll();
+      }
     }
 
     function switchTab(tabName) {
@@ -2246,11 +2297,11 @@
       renderSubscriptionPanel();
     }
 
-    applyTheme(state.theme);
-
+    applyTheme(state.theme, false);
     if (state.session) {
-      initApp();
+      initApp(true);
     }
+    syncFromFirebase();
   </script>
 </body>
 </html>
